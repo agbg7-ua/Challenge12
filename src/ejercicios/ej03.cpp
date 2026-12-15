@@ -16,7 +16,15 @@ choose(std::span<std::int32_t const> scores, std::size_t doing) {
    std::size_t  best{ NONE };
    std::int32_t best_score{ 0 };
    for (std::size_t i{}; i < scores.size(); i += 1) {
-      // ❂❂ Your code ❂❂
+      std::int32_t score = scores[i]; //E1: No me dí cuenta de que scores era const que no se puede modificar y modifiqué directamente, debía hacerlo en una variable como esta
+      if(scores[i] > 0 && i==doing){ 
+         score += HYSTERESIS; //S1: Escribí HYTERESIS en lugar de HYSTERESIS //E1: Cambiar scores[i] por score
+      }
+
+      if(score >= best_score && score > 0 && i != NONE){ //E1: Cambiar scores[i] por score
+         best_score = score; //E1: Cambiar scores[i] por score
+         best = i;
+      }
    }
    return best;
 }

@@ -21,21 +21,24 @@ BehaviourTree::utility(std::size_t i, Context& ctx) const {
    std::array<std::int32_t, MAX_CHILDREN> scores{};
    for (std::size_t k{}; k < n.children.size(); k += 1) {
       scores[k] = score_of(SCORES[n.scores[k]], ctx.ai.seen, ctx.ai.traits);
-      // ❂❂ Your code ❂❂ (1): under MIN_SCORE this option is not one: it is worth 0
+      if(scores[k] < MIN_SCORE){
+         //E1: Entendí mal el enunciado y pensaba que también había que anular la opción también no solo su score, por tanto la linea de k = 0 era errónea
+         scores[k] = 0;
+      }
       ctx.ai.last.score[n.children[k]] = scores[k];
    }
    // ❂❂ Your code ❂❂ (2): the option it was doing: none if doing is 0, else doing - 1
-   std::size_t const was{ NONE };
+   std::size_t const was{ doing==0 ? NONE : static_cast<std::size_t>(doing-1)};
    std::size_t const best{ choose({ scores.data(), n.children.size() }, was) };
    if (was != NONE && was != best) {
-      // ❂❂ Your code ❂❂ (3): it changes its mind: forget the old option (reset)
+      reset(n.children[was], ctx.ai.memory);
    }
    if (best == NONE) {
-      // ❂❂ Your code ❂❂ (4): no option: it does not remember any
+      doing = 0;
       return Status::Failure;
    }
    // ❂❂ Your code ❂❂ (5): run the best option, the child of the row n.children at best
-   Status const s{ Status::Failure };
+   Status const s{ run(n.children[best], ctx) }; //E2: Recibe el contexto entero no la memoria del contexto solo como yo había puesto
    doing = s == Status::Running ? static_cast<std::uint32_t>(best + 1) : 0;
    return s;
 }
