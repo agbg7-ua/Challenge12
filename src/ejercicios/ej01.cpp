@@ -14,5 +14,15 @@
 std::int32_t
 curve_value(Curve const& c, std::int32_t x) {
    // ❂❂ Your code ❂❂
-   return 0;
+   if (c.kind == CurveKind::Step) { return x < c.x0 ? c.y0 : c.y1; } // G
+   if (c.x0 == c.x1) { return x < c.x0 ? c.y0 : c.y1; } // I
+   std::int32_t const width{ c.x1 - c.x0 }; // C
+   std::int32_t const run{ x - c.x0 }; // H
+   if (c.kind == CurveKind::Quadratic) // L
+   { // A
+      return c.y0 + (c.y1 - c.y0) * run * run / (width * width); // N
+   } // B
+   if (x >= c.x1) { return c.y1; } // E
+   if (x <= c.x0) { return c.y0; } // K
+   return c.y0 + (c.y1 - c.y0) * run / width; // F
 }
