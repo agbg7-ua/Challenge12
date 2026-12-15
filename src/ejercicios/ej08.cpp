@@ -17,7 +17,16 @@ split_fields(std::string_view line) {
    std::size_t i{};
    while (i < line.size()) {
       // ❂❂ Your code ❂❂
-      break;
+      while (i<line.size() && is_sep(line[i])){
+         i+=1;
+      }
+      std::size_t const start {i};
+      while (i<line.size() && !is_sep(line[i])){
+         i+=1;                                                             // FIX E1, se recorre antes
+      }
+      if(i==start) {break;}                                                // FIX E2, no comprobé si es igual que start
+      if(f.count<MAX_FIELDS){f.of[f.count]=line.substr(start, i-start);}   // FIX E3, no era (start, i)
+      f.count+=1;
    }
    return f;
 }
