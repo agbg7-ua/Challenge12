@@ -19,7 +19,7 @@ namespace mine {
 std::vector<ParseError>
 check_first(std::string_view text) {
    // ❂❂ Rewrite ❂❂ the code of this function
-   std::vector<ParseError> errors{};
+   std::optional<ParseError> firstError {}; // FIX 1 E he declarado mal fisrtError como ParseError firstError
    std::size_t line_number{};
    while (!text.empty()) {
       std::size_t const end{ text.find('\n') };
@@ -28,10 +28,13 @@ check_first(std::string_view text) {
       line_number += 1;
       Fields const f{ split_fields(line) };
       if (f.count == 0 || f.of[0].starts_with('#')) { continue; }
-      auto const p{ parse_profile(line) };
-      if (!p) { errors.push_back({ p.error(), line_number }); }
+      auto const p{ parse_profile(line) }; 
+      if (!p && !firstError) {
+         firstError = ParseError{ p.error(), line_number};  // FIX 2 E he puesto mas parentesis de mas
+      }
    }
-   return errors;
+   if (firstError) {return { *firstError }; } // FIX 3 E He devuelto mal el fisrtError, ya que lo he devuelto sin comprobar si tenia algo primero
+   return {};
 }
 
 } // namespace mine
