@@ -20,5 +20,14 @@ vary(Profile const& base, std::uint32_t seed, std::int32_t id) {
 
    Profile p{ base };
    // ❂❂ Your code ❂❂
+
+   p.walk = base.walk * static_cast<float>(90 + rng.below(21))/100;
+   
+   for (std::int32_t& w : p.weight) {
+      w = w * static_cast<std::int32_t>(80 + rng.below(41))/100;
+   }
+
+   p.react = std::max(1, base.react - 1 + static_cast<std::int32_t>(rng.below(3)) );
+
    return p;
 }
